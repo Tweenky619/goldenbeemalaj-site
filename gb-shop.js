@@ -55,7 +55,16 @@
 
   // ---------- helpers ----------
   function esc(s) { return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
-  function usd(c) { return '$' + (c / 100).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); }
+
+  // Goldback symbol (from Goldback's brand guide): goes before the amount, about 15-20% taller than the text
+  var GSYM = '<svg class="gsym" viewBox="0 0 100 100" role="img" aria-label="Goldbacks"><path fill="currentColor" d="M 99.89 46.74 C 99.75 44.44 99.44 42.17 98.98 39.93 C 98.68 38.44 98.3 36.97 97.86 35.51 L 53.89 35.51 L 45.43 46.74 L 88.64 46.74 C 88.73 47.82 88.77 48.91 88.77 50 C 88.77 52.97 88.44 55.89 87.79 58.73 L 36.39 58.73 L 27.93 69.96 L 83.25 69.96 C 82.9 70.54 82.53 71.11 82.15 71.67 C 80.76 73.73 79.17 75.66 77.42 77.42 C 75.66 79.17 73.73 80.77 71.67 82.15 C 69.6 83.55 67.39 84.76 65.09 85.73 C 60.31 87.75 55.24 88.77 50 88.77 C 44.76 88.77 39.69 87.75 34.91 85.73 C 33.71 85.22 32.54 84.65 31.39 84.02 C 30.34 83.45 29.32 82.82 28.33 82.15 C 26.27 80.77 24.34 79.17 22.58 77.42 C 22.53 77.36 22.48 77.31 22.43 77.26 C 20.74 75.55 19.19 73.67 17.85 71.67 C 16.45 69.6 15.24 67.39 14.27 65.09 C 12.25 60.31 11.23 55.24 11.23 50 C 11.23 44.76 12.25 39.69 14.27 34.91 C 15.24 32.62 16.45 30.4 17.85 28.33 C 19.23 26.27 20.83 24.34 22.58 22.58 C 24.34 20.83 26.27 19.24 28.33 17.85 C 30.4 16.45 32.61 15.25 34.91 14.27 C 39.69 12.25 44.76 11.23 50 11.23 C 55.24 11.23 60.31 12.25 65.09 14.27 C 66.29 14.78 67.46 15.35 68.61 15.98 L 75.42 6.94 C 73.5 5.8 71.51 4.8 69.46 3.93 C 66.44 2.66 63.28 1.67 60.07 1.02 C 56.78 0.34 53.39 0 50 0 C 46.61 0 43.22 0.34 39.93 1.02 C 36.72 1.67 33.56 2.66 30.54 3.93 C 27.57 5.19 24.71 6.74 22.04 8.54 C 19.39 10.33 16.91 12.38 14.64 14.65 C 12.38 16.91 10.33 19.39 8.54 22.04 C 6.74 24.71 5.18 27.57 3.93 30.54 C 2.65 33.56 1.67 36.72 1.02 39.93 C 0.34 43.22 0 46.61 0 50 C 0 53.39 0.34 56.78 1.02 60.07 C 1.67 63.28 2.65 66.44 3.93 69.46 C 5.18 72.43 6.74 75.29 8.54 77.96 C 10.33 80.61 12.38 83.1 14.64 85.36 C 14.96 85.68 15.29 85.99 15.62 86.3 C 17.61 88.19 19.77 89.92 22.04 91.46 C 22.87 92.02 23.72 92.55 24.58 93.07 C 26.5 94.2 28.49 95.2 30.54 96.07 C 33.56 97.35 36.72 98.33 39.93 98.98 C 43.22 99.66 46.61 100 50 100 C 53.39 100 56.78 99.66 60.07 98.98 C 63.28 98.33 66.44 97.35 69.46 96.07 C 72.43 94.82 75.29 93.26 77.96 91.46 C 80.6 89.67 83.09 87.62 85.35 85.36 C 87.62 83.1 89.67 80.61 91.46 77.96 C 93.16 75.43 94.64 72.75 95.86 69.96 C 95.93 69.79 96 69.63 96.07 69.46 C 97.34 66.44 98.33 63.28 98.98 60.07 C 99.07 59.62 99.16 59.18 99.24 58.73 C 99.74 55.86 100 52.93 100 50 C 100 48.91 99.96 47.82 99.89 46.74"/></svg>';
+  function gsymDen(d) { var m = /^\s*(.+?)\s*GB\s*$/.exec(String(d || '')); return m ? '<span class="gamt">' + GSYM + esc(m[1]) + '</span>' : esc(d); }
+  window.GBSYM = { svg: GSYM, den: gsymDen };
+  (function () {
+    var st = document.createElement('style'); st.textContent = '.gsym{display:inline-block;height:.86em;width:.86em;vertical-align:-.07em;margin-right:.06em}.gamt{white-space:nowrap}'; document.head.appendChild(st);
+    function paint() { document.querySelectorAll('.denom-label').forEach(function (el) { if (!el.querySelector('.gsym')) el.innerHTML = gsymDen(el.textContent); }); }
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', paint); else paint();
+  })();  function usd(c) { return '$' + (c / 100).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); }
   function untilLabel(u) { try { return new Date(u).toLocaleString('en-US', { weekday: 'short', hour: 'numeric', minute: '2-digit', timeZoneName: 'short' }); } catch (e) { return '9 AM Pacific Time'; } }
   function left(u) { var ms = u - Date.now(), h = Math.floor(ms / 3600000), m = Math.floor((ms % 3600000) / 60000); return (h > 0 ? h + 'h ' : '') + Math.max(0, m) + 'm'; }
   var ICON = {
@@ -248,7 +257,7 @@
         var unitFull = Math.round(it.faceValueGB * base), unit = Math.round(it.faceValueGB * price);
         full += unitFull * it.quantity; sub += unit * it.quantity;
         var thumb = it.img ? '<img class="gbx-thumb" src="' + esc(it.img) + '" alt="">' : '<div class="gbx-thumb ph">' + esc(it.faceValueGB) + '</div>';
-        return '<div class="gbx-item">' + thumb + '<div class="gbx-info"><div class="gbx-name">' + esc(it.series) + ' ' + esc(it.denomination) + '</div>' +
+        return '<div class="gbx-item">' + thumb + '<div class="gbx-info"><div class="gbx-name">' + esc(it.series) + ' ' + gsymDen(it.denomination) + '</div>' +
           '<div class="gbx-sub">24k gold Goldback &middot; ' + usd(unit) + ' each</div>' +
           '<div class="gbx-row2"><div class="gbx-qs"><button type="button" data-a="dec" data-i="' + i + '" aria-label="Less">&minus;</button><input type="number" inputmode="numeric" min="0" max="999" value="' + it.quantity + '" data-i="' + i + '" aria-label="Quantity"><button type="button" data-a="inc" data-i="' + i + '" aria-label="More">+</button></div>' +
           '<div><span class="gbx-line">' + usd(unit * it.quantity) + '</span><button type="button" class="gbx-rm" data-i="' + i + '" aria-label="Remove">' + ICON.trash + '</button></div></div></div></div>';

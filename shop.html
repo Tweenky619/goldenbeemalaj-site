@@ -311,7 +311,7 @@
     var s=st(it);
     var pic=it.th.length?'<img loading="lazy" src="'+esc(it.th[0])+'" alt="'+esc(ttl(it)+' front')+'">'+(it.th[1]?'<img class="b" loading="lazy" src="'+esc(it.th[1])+'" alt="">':''):ph(it);
     return '<article class="pc '+(s.s==='in'||s.s==='low'?'':'req')+'" data-card="'+it.id+'"><div class="pc-img" data-qv="'+it.id+'">'+pic+
-      badge(s)+(it.kind==='gb'||it.kind==='ler'?'<span class="pc-den">'+esc(it.den)+' GB</span>':'')+'</div>'+
+      badge(s)+(it.kind==='gb'||it.kind==='ler'?'<span class="pc-den">'+GBSYM.den(it.den+' GB')+'</span>':'')+'</div>'+
       '<div class="pc-body"><div class="pc-t">'+esc(ttl(it))+'</div><div class="pc-v">'+esc(it.virtue)+'</div><div class="pc-act">'+action(it,s)+'</div></div></article>';
   }
   function match(it){
