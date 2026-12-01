@@ -483,6 +483,8 @@
     };
   }
 
+  // Base availability (same list the shop uses). in = order now, req = special order, soon = coming soon, quote = ask.
+  var AVAIL = {"Nevada 2026": {"¼": "in", "½": "in", "1": "in", "2": "in", "5": "in", "10": "in", "25": "in", "50": "in"}, "California": {"¼": "in", "1": "in", "5": "in", "½": "soon", "2": "soon", "10": "soon", "25": "soon", "50": "soon"}, "Nevada": {"1": "in", "5": "quote", "10": "quote", "25": "quote", "50": "quote"}, "Utah Refresh": {"¼": "in", "½": "in", "1": "in", "2": "in", "5": "in", "10": "in", "25": "in", "50": "in"}, "Utah": {"1": "in", "5": "quote", "10": "quote", "25": "quote", "50": "quote"}, "Idaho": {"¼": "in", "½": "in", "1": "in", "2": "in", "5": "in", "10": "in", "25": "in", "50": "in", "100": "in"}, "Arizona": {"½": "in", "1": "in", "2": "in", "5": "in", "10": "in", "25": "in", "50": "in", "100": "in", "¼": "req"}, "Florida": {"¼": "in", "½": "in", "1": "in", "2": "in", "5": "in", "10": "in", "25": "in", "50": "in", "100": "in"}, "Oklahoma": {"½": "in", "1": "in", "2": "in", "5": "in", "10": "in", "25": "in", "50": "in", "100": "in", "¼": "req"}, "New Hampshire": {"1": "in", "5": "in", "10": "in", "25": "in", "50": "in"}, "South Dakota": {"1": "in", "5": "in", "10": "in", "25": "in", "50": "in"}, "Wyoming": {"1": "in", "5": "in", "10": "in", "25": "in", "50": "in"}, "Washington D.C.": {"1": "req"}, "Dallas–Fort Worth": {"1": "in"}, "Colorado": {"¼": "soon", "½": "soon", "1": "soon", "2": "soon", "5": "soon", "10": "soon", "25": "soon", "50": "soon"}};
   // ---------- series pages: apply live stock to each card ----------
   var SLUGS = { 'arizona': 'Arizona', 'california': 'California', 'florida': 'Florida', 'idaho': 'Idaho', 'nevada': 'Nevada', 'new-hampshire': 'New Hampshire', 'oklahoma': 'Oklahoma', 'south-dakota': 'South Dakota', 'utah-refresh': 'Utah Refresh', 'nevada-2026': 'Nevada 2026', 'utah': 'Utah', 'wyoming': 'Wyoming' };
   var slugM = location.pathname.match(/\/series\/([a-z-]+?)(?:\.html)?$/), pageSeries = slugM && SLUGS[slugM[1]];
@@ -490,18 +492,18 @@
     document.querySelectorAll('.denom-card').forEach(function (card) {
       var lab = card.querySelector('.denom-label'); if (!lab || /,/.test(lab.textContent)) return;
       var den = normDen(lab.textContent), tag = card.querySelector('.status-tag'), row = card.querySelector('.buy-row');
-      var st = stockStatus(pageSeries, den, row ? 'in' : 'req'), img = card.querySelector('img');
+      var base = (AVAIL[pageSeries] || {})[den] || (row ? 'in' : 'req'), st = (base === 'soon' || base === 'quote') ? { s: base } : stockStatus(pageSeries, den, base), img = card.querySelector('img');
       var face = den === '¼' ? 0.25 : den === '½' ? 0.5 : parseFloat(den);
-      if (st.s === 'req') {
+      if (st.s === 'req' || st.s === 'soon' || st.s === 'quote') {
         if (row) row.style.display = 'none';
-        if (tag) { tag.className = 'status-tag on-request'; tag.textContent = 'Special order'; }
+        if (tag) { tag.className = 'status-tag on-request'; tag.textContent = st.s === 'soon' ? 'Coming soon' : st.s === 'quote' ? 'Ask for price' : 'Special order'; }
         if (!card.querySelector('.gbx-req-btn')) {
-          var b = document.createElement('button'); b.type = 'button'; b.className = 'gbx-req-btn'; b.innerHTML = 'Request special order';
-          b.onclick = function () { requestItem({ series: pageSeries, denomination: den, faceValueGB: face, img: img && img.getAttribute('src') }); };
+          var mode = st.s === 'soon' ? 'soon' : st.s === 'quote' ? 'quote' : 'special', b = document.createElement('button'); b.type = 'button'; b.className = 'gbx-req-btn'; b.innerHTML = st.s === 'soon' ? 'Join the list' : st.s === 'quote' ? 'Ask for price' : 'Request special order';
+          b.onclick = function () { requestItem({ series: pageSeries, denomination: den, faceValueGB: face, img: img && img.getAttribute('src'), mode: mode }); };
           (card.querySelector('.denom-body') || card).appendChild(b);
         }
       } else {
-        if (tag) { tag.className = 'status-tag in-stock'; tag.textContent = 'In stock'; }
+        if (tag) { tag.className = 'status-tag in-stock'; tag.textContent = 'Available'; }
         if (st.s === 'low' && tag && !card.querySelector('.gbx-tag-low')) tag.insertAdjacentHTML('afterend', '<span class="gbx-tag-low">Only ' + st.n + ' left</span>');
         if (!row) {
           var body = card.querySelector('.denom-body') || card;
